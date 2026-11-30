@@ -1,0 +1,34 @@
+# Visual Studio
+.vs/
+
+# Dependências
+node_modules/
+**/node_modules/
+
+# Arquivos gerados pelo build
+dist/
+**/dist/
+
+# Banco de dados
+*.db
+*.sqlite
+*.sqlite3
+
+# Imagens enviadas para o sistema
+backend/uploads/
+
+# Backups
+backups/
+*.zip
+
+# Credenciais e variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Planilhas de origem
+*.xlsx
+*.xls
+
+# Logs
+*.log
