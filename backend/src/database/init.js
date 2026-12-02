@@ -1,10 +1,10 @@
 
 import db from './connection.js';
 
-// Cria a tabela principal de obras
+// Cria a tabela principal de obras, caso ainda não exista.
 db.exec(`
     CREATE TABLE IF NOT EXISTS obras (
-        id TEXT PRIMARY KEY NOT NULL,        
+        id TEXT PRIMARY KEY NOT NULL,
         "nºDoc" TEXT,
         tipo TEXT,
         tema TEXT,
@@ -32,5 +32,20 @@ db.exec(`
         obs TEXT
     );
 `);
+
+// Verifica se a coluna imagem já existe.
+const colunas = db.prepare('PRAGMA table_info(obras)').all();
+
+const possuiColunaImagem = colunas.some(
+    (coluna) => coluna.name === 'imagem'
+);
+
+// Adiciona a coluna apenas se ainda não existir.
+if (!possuiColunaImagem) {
+    db.exec('ALTER TABLE obras ADD COLUMN imagem TEXT');
+    console.log('Coluna imagem adicionada à tabela obras!');
+} else {
+    console.log('Coluna imagem já existe.');
+}
 
 console.log('Tabela de obras criada ou já existente!');
