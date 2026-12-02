@@ -109,22 +109,28 @@ function dataParaTimestamp(valor) {
 }
 
 
-function Campo({ label, valor, link = false }) {
+function Campo({ label, valor, copiar = false, aoCopiar, copiado = false }) {
     const valorTexto = texto(valor).trim()
 
     return (
         <div className="detail-field">
             <span>{label}</span>
 
-            {link && valorTexto ? (
-                <a
-                    href={valorTexto}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="document-link"
-                >
-                    Abrir documento ↗
-                </a>
+            {copiar && valorTexto ? (
+                <div className="caminho-copiavel">
+                    <strong className="caminho-copiavel-texto" title={valorTexto}>
+                        {valorTexto}
+                    </strong>
+                    <button
+                        type="button"
+                        className="copiar-caminho-button"
+                        onClick={() => aoCopiar(valorTexto)}
+                        title="Copiar caminho"
+                        aria-label="Copiar caminho"
+                    >
+                        {copiado ? '✓' : '▢'}
+                    </button>
+                </div>
             ) : (
                 <strong>{valorTexto || 'Não informado'}</strong>
             )}
@@ -233,6 +239,7 @@ function App() {
     const [removerArquivo, setRemoverArquivo] = useState(false)
     const [urlArquivo, setUrlArquivo] = useState(null)
     const [urlsMiniaturas, setUrlsMiniaturas] = useState({})
+    const [caminhoCopiado, setCaminhoCopiado] = useState(false)
 
     useEffect(() => {
         let ativo = true
@@ -532,6 +539,16 @@ function App() {
             setErro(`Não foi possível salvar o documento: ${error.message}`)
         } finally {
             setSalvando(false)
+        }
+    }
+
+    async function copiarCaminho(caminho) {
+        try {
+            await navigator.clipboard.writeText(caminho)
+            setCaminhoCopiado(true)
+        } catch {
+            setErro('Não foi possível copiar o caminho. Verifique as permissões do navegador.')
+            setCaminhoCopiado(false)
         }
     }
 
@@ -849,6 +866,7 @@ function App() {
                                     className={`artwork-card ${documentoSelecionado?.id === doc.id ? 'selected' : ''}`}
                                     onClick={() => {
                                         setDocumentoSelecionado(doc)
+                                        setCaminhoCopiado(false)
                                         setAbaAtiva('geral')
                                     }}
                                 >
@@ -945,6 +963,36 @@ function App() {
 
                     </div>
 
+                    <style>{`
+                        .caminho-copiavel {
+                            display: flex;
+                            align-items: center;
+                            gap: 8px;
+                            min-width: 0;
+                        }
+                        .caminho-copiavel-texto {
+                            flex: 1;
+                            min-width: 0;
+                            overflow-wrap: anywhere;
+                            font-weight: 500;
+                        }
+                        .copiar-caminho-button {
+                            flex: 0 0 auto;
+                            display: inline-grid;
+                            place-items: center;
+                            width: 32px;
+                            height: 32px;
+                            border: 1px solid #dce3de;
+                            border-radius: 8px;
+                            background: #fff;
+                            color: #40564a;
+                            cursor: pointer;
+                            font-size: 17px;
+                        }
+                        .copiar-caminho-button:hover {
+                            background: #f0f5f1;
+                        }
+                    `}</style>
                     <div className="detail-scroll">
                         <div className="detail-artwork">
                             {documentoSelecionado.arquivo_path && !urlArquivoAtual ? (
@@ -1048,7 +1096,9 @@ function App() {
                                         <Campo
                                             label={rotulos['nºDoc']}
                                             valor={documentoSelecionado['nºDoc']}
-                                            link
+                                            copiar
+                                            aoCopiar={copiarCaminho}
+                                            copiado={caminhoCopiado}
                                         />
                                     </div>
                                 </>
